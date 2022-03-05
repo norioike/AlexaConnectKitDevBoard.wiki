@@ -16,6 +16,12 @@ ACKを試めす場合、このボード以外に以下のものが必要とな�
 
 # ACKデバイスを作成する
 ハードウェアの準備ができたら、次にACKデバイスのセットアップを進めます。
-基本的にはこのPrototype Your Product
-1. Alexa開発ポータルから[ACKコンソール](https://developer.amazon.com/alexa/console/ack/)にアクセスします。
+基本的に公式チュートリアルの[Prototype Your Product](https://developer.amazon.com/ja-JP/docs/alexa/ack/steps-to-prototype-a-product.html)に従う事で実現ができますが、英語のみとなっているため、わかりやすいようにまとめました。
+
+1. Alexa開発ポータルから[ACKコンソール](https://developer.amazon.com/alexa/console/ack/)にアクセスする
+ACKコンソールにアクセスし、"Product"の項目を選択してください。
+![Uploading スクリーンショット 2022-03-05 23.20.17.png…]()
+
+
+
 
