@@ -18,11 +18,13 @@ ACKを試めす場合、このボード以外に以下のものが必要とな�
 ハードウェアの準備ができたら、次にACKデバイスのセットアップを進めます。
 基本的に公式チュートリアルの[Prototype Your Product](https://developer.amazon.com/ja-JP/docs/alexa/ack/steps-to-prototype-a-product.html)に従う事で実現ができますが、英語のみとなっているため、わかりやすいようにまとめました。
 
-1. Alexa開発ポータルから[ACKコンソール](https://developer.amazon.com/alexa/console/ack/)にアクセスする
+**1. Alexa開発ポータルから[ACKコンソール](https://developer.amazon.com/alexa/console/ack/)にアクセスする**
+
 ACKコンソールにアクセスし、"Product"の項目を選択してください。
 <img width="５００" alt="スクリーンショット 2022-03-05 23 20 17" src="https://user-images.githubusercontent.com/14104069/156887444-5963677b-946f-4088-85ec-73d2462062eb.png">
 
-2. 新しいデバイスを作成する
+**2. 新しいデバイスを作成する**
+
 右上にある"Create product"を選択すると、デバイスの設定を入力する画面が出てきます。ここでACKデバイスの名前やプロダクトの種類といった情報を入力します。
 この情報は後ほど開発ボードに実装されているESP32-PICO-V3-ZEROに書き込みを行います。つまりこの内容に応じでAlexaから見えるデバイスが決まる事になります。<br>
 画像のように情報を入力してください。
@@ -42,7 +44,7 @@ ACKコンソールにアクセスし、"Product"の項目を選択してくだ�
 
 このデバイス作成はかなり時間がかかります。短くても15分程度はかかりますので、この間に少し休憩をしましょう。
 
-3. デバイスデータを書き込む
+**3. デバイスデータを書き込む**
 
 
 
