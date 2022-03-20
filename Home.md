@@ -50,6 +50,7 @@ ACKコンソールにアクセスし、"Product"の項目を選択してくだ�
 ![スクリーンショット 2022-03-20 11 02 02](https://user-images.githubusercontent.com/14104069/159144831-ecae497d-cae7-414e-9982-c6f9d06f5ba4.png)
 
 successを確認したら、このデバイスを選択します。デバイスの詳細ページが表示されるので、右上の"Download provisioning file"を選択してプロビジョニングファイルをダウンロードします。
+
 ![スクリーンショット 2022-03-20 11 04 30](https://user-images.githubusercontent.com/14104069/159144863-3202cf4d-054e-4bdf-ad70-1f867bafb293.png)
 
 ※DLデータは圧縮されているので、DL完了後解凍する必要があります。
@@ -132,10 +133,10 @@ UPCは(universal product code)の意味で、12桁の数字になります。い
 入力ができたら実行してください。このUPCがEPS32に書き込まれ、一緒にバーコードが生成されます。<br>
 バーコードの格納先はわかりにくいところがありますが、terminalで設定されているディレクトリに生成されます。macであればユーザー名のディレクトリ直下に格納されているかと思います。
 
-* PKG_XXXXXXXXXXXXXXXXX_barcode_content.text
-* PKG_XXXXXXXXXXXXXXXXX.png
+* DVC_XXXXXXXXXXXXXXXXX_barcode_content.text
+* DVC_XXXXXXXXXXXXXXXXX.png
 
-という２つのファイルが生成されていることを確認してください。バーコード作成は完了です。
+という２つのファイルが生成されていることを確認してください。バーコード作成は完了です。一緒にPKG_xxxxというものも出力されますが使いません。
 
 これでESP32側でユーザーが設定しなければならない項目は完了しました。USBシリアル変換を外しても問題ありません。
 
@@ -167,6 +168,36 @@ UPCは(universal product code)の意味で、12桁の数字になります。い
 ちなみに、RP2040にArduinoから書き込みを行う際は、RP2040に[CircuitPython](https://circuitpython.org/board/raspberry_pi_pico/)を書き込んでください。
 こちらの書き込みがされていないと、Arduinoで認識されています。（頒布しているボードにはすでに入れてあります)
 
-書き込みが完了したらシリアルモニタをみてください
+書き込みが完了したらArduinoのシリアルモニタを起動してみてください。 ESP32-pico-v3- Zeroと通信している事が確認できます。
 
 <img width="903" alt="image" src="https://user-images.githubusercontent.com/14104069/159147964-82646f48-dc52-45c9-a961-e5613e838b9f.png">
+
+これでコードの書き込みは完了です。
+
+## 6.AlexaAppでデバイスを登録する
+最後にスマートフォンでAlexa Appからデバイスの登録を行います。この時開発ボードの電源はONにしてください。
+
+**注意**
+開発ボード起動後5分以内に行なってください。5分を超えるとESP32が自動的にセットアップモードから抜けてしまうそうです。
+5分以上経過していた場合は開発ボードに実装されているリセットSWを押すか、USBケーブルを抜いて、再投入してください。
+
+登録にはバーコードが必要になるので、PCの画面に表示させてください。バーコードは"DVC_XXXXXXXXXXX.png"
+
+それではAlexa　Appを起動しましょう。Appでデバイス追加を選択し、開発デバイスを選びます。
+
+<img width="500" alt="image" src="https://user-images.githubusercontent.com/14104069/159148627-f79f4e48-47b5-4afd-a8c0-7103c09b6f45.jpeg">
+
+選択すると、開発デバイスのブランドがどれか質問されます。ESP32なので"Espressif"を選んでしまいそうですが、”ACK”を選択します。（これに気づかず私はフォーラムに問い合わせしました）
+
+<img width="500" alt="image" src="https://user-images.githubusercontent.com/14104069/159148658-f54c0419-4b33-4c7f-85ae-67334d4f179a.jpeg">
+
+バーコードをカメラで認識すると、自動的にプロセスが実行されます。
+
+![alexaconnect_app_gif](https://user-images.githubusercontent.com/14104069/159148849-fa7220b2-ce56-4992-b14a-3bef227b075f.gif)
+
+このように登録できたら完了です
+
+# 最後に
+これで通信ができるようになりましたが、私自身ここまで作ったところで止まっています。とりあえず開発ボードができたというところです。
+Arduinoのコードを見ながら開発を進めなければなりませんね。
+そして、この開発ボードの情報は全て公開しているので、参考にしていただければと思います。
