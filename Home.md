@@ -1,6 +1,7 @@
 # はじめに
 このAlexaConenctKit DevboardはRP2040の開発ボードという一面だけではなく,AlexaConnectKit(ACK)を使うためのボードいう一面も持っています。
 wikiではこのACKのセットアップの方法について説明をします。
+AlexaConnectKitの仕組みなどは[IoTLT vol.85で発表した資料](https://speakerdeck.com/norioikedo/alexa-connect-kitwoshi-sitemita)にまとめています。こちら見ていただくとわかりやすいかと思います。
 
 # 準備する
 ACKを試めす場合、このボード以外に以下のものが必要となります。
@@ -61,7 +62,9 @@ successを確認したら、このデバイスを選択します。デバイス�
 
 ダウンロードが終わったら、回答して適宜管理しやすいディレクションに格納してください。
 
-写真で示すようにUSBシリアル変換アダプターをデバックポートに接続し、一緒にtypeCのUSBで電源共有を行なってください。<br>
+![image](https://user-images.githubusercontent.com/14104069/159146303-e0e0198e-c8e4-4aa3-9d9c-84df46a1b477.png)
+
+次にハードウェア側が書き込めるように準備します。写真で示すようにUSBシリアル変換アダプターをデバックポートに接続し、一緒にtypeCのUSBで電源共有を行なってください。<br>
 **注意**<br>
 基板にはDBG_RX,DBG_TXと表記があります。これは実際にESP32から出ているピンの名称なので、変換アダプターと接続するときは<br>
 
@@ -72,8 +75,98 @@ DBG_TX -> 変換アダプターのRX
 
 <img width="500" alt="image" src="https://user-images.githubusercontent.com/14104069/159145925-254c13f5-d8ec-4322-83b0-13bc2b520b6e.JPG">
 
+接続ができたら、terminalを開きます。terminalを開いたら、provisioning fileの書き込みを行います。
+書き込みは非常にシンプルで、以下一行に情報を入力すればOKです
+
+`java -jar <path-to>/ackmoduleutility.jar provision -p <serial-port> --provisionconfigfile <path-to>/ProvisioningInfo.conf`
+
+これをそのままコピペするのではなく、
+
+* `ackmoduleutility.jar`のディレクトリ
+* USBシリアル変換アダプターのPCから見た時のポート名
+* デバイスのプロビジョニングファイルのディレクトリ
+
+をそれぞれ入力します。<br>
+ackmoduleutility.jarはどこにあるかというと、先ほどダウンロードした"Module utility"の中にあります。
+
+USBシリアル変換アダプターのポート名はterminalで`ls -l /dev/tty.*`と入力すれば見つかります。
+この時RP2040の電源も同じPCから取っていると、こちらもterminalから見えることになります。Macbookの話にはなりますが、
+
+/dev/tty.usbmodem**** -> RP2040
+/dev/tty.usbserial-XXXXXX -> USBシリアル変換アダプター
+
+となります。
+
+プロビジョニングファイルのディレクトリは解凍すると出てくる"ProvisioningInfo_XXXXXXXXXX.conf"のことを指します。
+
+これらを入力したら実行してください。実行するとYESかNOを求められますので、YESを押して実行を進めます。
+すると自動的にブラウザが起動し、Alexa Connect Kit Device Provisionerにログインするかどうかが聞かれまるので、許可をしてください。
+
+![スクリーンショット 2022-03-20 12 16 37](https://user-images.githubusercontent.com/14104069/159146684-064c0b22-1943-451c-b436-e3c30a8c07b4.png)
+
+何もなければ書き込みが完了します。terminalには以下のように表示されます。最後にsuccessが出るのを確認してください。
+
+`java -jar ackmoduleutility.jar provision -p /dev/tty.usbserial-XXXXXX --provisionconfigfile /Users/<username>/Downloads/ProvisioningInfo.conf
+Device provisioning beginning for device type AZCQXXXXXXXX...
+Setting device information
+Authorization is required. Your web browser should open the "Login with Amazon" page to the following link, please login with your Amazon developer credentials associated with device type AZCQXXXXXXXX. https://devicesigner.amazon.com/v1/authn?state=eBMxweDVK4bTojmFeHcXsQ-o2Oa1gelBSNOL9oSau6tIVWTrcpLGGvIbUKaY0AoNGE
+Waiting for you to login using "Login with Amazon"  |
+Login detected, sending request for device certificate to the ACK service...
+Device certificate request was successful and device certificate has been provided to ACK module utility.
+Device provisioning continuing...
+Device provisioning successful`
 
 
-接続ができたら、terminalを開きます。
+## 4.バーコードを生成する
 
+次にバーコード(２次元コード）を生成します。このコードはスマートフォンのAlexa Appでデバイスを追加する時に使用します。
+開発ボードとUSBシリアル変換アダプターを接続した状態でterminalで以下のコマンドを入力します
 
+`$ java -jar <path>/ackmoduleutility.jar barcode -p <port> --upc <upc>`
+
+こちらも先ほどと同じで"ackmoduleutility.jar"のディレクトリ、USBシリアル変換アダプターのポート名を入力しますが、新しくUPCというのを入力することになります。<br>
+UPCは(universal product code)の意味で、12桁の数字になります。いわゆる製品番号で、自由に定義する事ができます。例えば以下のような番号でも問題ありません。
+
+`$ java -jar <path>/ackmoduleutility.jar barcode -p <port> --upc 111111111111`
+
+入力ができたら実行してください。このUPCがEPS32に書き込まれ、一緒にバーコードが生成されます。<br>
+バーコードの格納先はわかりにくいところがありますが、terminalで設定されているディレクトリに生成されます。macであればユーザー名のディレクトリ直下に格納されているかと思います。
+
+* PKG_XXXXXXXXXXXXXXXXX_barcode_content.text
+* PKG_XXXXXXXXXXXXXXXXX.png
+
+という２つのファイルが生成されていることを確認してください。バーコード作成は完了です。
+
+これでESP32側でユーザーが設定しなければならない項目は完了しました。USBシリアル変換を外しても問題ありません。
+
+## 5.ArduinoのコードをRP2040に書き込む
+次に制御するマイコン(RP2040)にコードを書き込みます。
+
+コード自体は先ほどダウンロードした"ACK Device SDK"に入っていますが、ただライブラリをコピペするというわけではありません。
+
+[setup script](https://developer.amazon.com/en-US/docs/alexa/ack/dev-kit-set-up-environment.html)を実行することでライブラリに格納されます(こちら詳細はStep3.5に記載があります)。実行にはpython3が必要になるので、もしインストールされていない場合は先にインストールしてください。
+
+先のプロセス同様にこちらもterminalを使います。
+
+やることはとても簡単でACK　device SDKのフォルダ内にある"arduino"というフォルダをディレクトリとして設定、pythonでsetup.pyを実行するだけです。
+
+`cd /Users/<username>/<Downloads>/<ack-device-sdk>/user/platform/arduino` これでディレクトリを移動し
+
+`python3 ./setup.py`
+
+これでArduinoの中にAlexa Connect Kit関連のライブラリやサンプルコードが格納されます。完了するとArduinoでこのように4つのスケッチ例が表示されるようになります。
+
+![image](https://user-images.githubusercontent.com/14104069/159147478-72612dba-5c92-4a58-b759-0ad78fb6b01d.png)
+
+今回は"AlexaConnectKit_HelloWorld"を選択します。選択したら特にコードを書き換える必要もなく書き込みできるので、このまま書き込みを行います。
+
+参考ですがボード情報は以下のようになっていれば問題ありません。
+
+![image](https://user-images.githubusercontent.com/14104069/159147642-3961a8b3-275f-451f-92e9-f245cc5dd56a.png)
+
+ちなみに、RP2040にArduinoから書き込みを行う際は、RP2040に[CircuitPython](https://circuitpython.org/board/raspberry_pi_pico/)を書き込んでください。
+こちらの書き込みがされていないと、Arduinoで認識されています。（頒布しているボードにはすでに入れてあります)
+
+書き込みが完了したらシリアルモニタをみてください
+
+<img width="903" alt="image" src="https://user-images.githubusercontent.com/14104069/159147964-82646f48-dc52-45c9-a961-e5613e838b9f.png">
